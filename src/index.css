@@ -2389,25 +2389,35 @@ button:focus-visible {
 .flash-sale-sleigh {
   position: absolute;
   z-index: 2;
-  bottom: 3px;
-  left: -230px;
-  width: 210px;
+  bottom: 2px;
+  left: -320px;
+  width: 285px;
   pointer-events: none;
   animation: sleighRide 17s linear infinite;
 }
 
 .flash-sale-sleigh svg {
   display: block;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
 }
 
 @keyframes sleighRide {
   0% {
-    left: -230px;
+    left: -320px;
     transform: translateY(0);
   }
 
+  25% {
+    transform: translateY(-4px);
+  }
+
   50% {
+    transform: translateY(0);
+  }
+
+  75% {
     transform: translateY(-5px);
   }
 
@@ -2743,4 +2753,551 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* SYNCED BAG / COUPON STATUS UI */
+
+.coupon-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: #FFF3F1;
+  border: 1px solid #EAC7C7;
+  border-radius: 6px;
+  color: #8F3E4B;
+  font-size: 13px;
+}
+
+.coupon-notice button {
+  border: none;
+  background: none;
+  color: var(--burgundy);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.coupon-bag-sync {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  background: #FFFDFB;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.coupon-bag-sync strong {
+  color: var(--burgundy);
+}
+
+.success-price-breakdown {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+/* NAVBAR ACTIONS & ACCOUNT PROTOTYPE */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.wishlist-nav-count {
+  background: var(--burgundy);
+}
+
+.view-orders-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--dark-pink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.view-orders-link:hover {
+  color: var(--burgundy);
+}
+
+.account-page {
+  min-height: 100vh;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+.account-container {
+  flex: 1;
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 36px 5% 70px;
+}
+
+.account-prototype-banner {
+  background: #F8E9EB;
+  border: 1px solid #EBD3D8;
+  color: var(--burgundy);
+  font-size: 12px;
+  padding: 11px 16px;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.account-header-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+
+.account-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--light-pink);
+  color: var(--burgundy);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.account-identity {
+  flex: 1;
+  min-width: 180px;
+}
+
+.account-identity h1 {
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--burgundy);
+  margin: 4px 0;
+}
+
+.account-identity > p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account-stats {
+  display: flex;
+  gap: 28px;
+}
+
+.account-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.account-stats strong {
+  color: var(--burgundy);
+  font-size: 18px;
+}
+
+.account-stats span {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.account-tabs .filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.account-success-notice {
+  background: #EDF5EF;
+  border-color: #C7DFCE;
+  color: #3E6B4F;
+}
+
+.account-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.account-order-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.account-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.account-order-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.account-order-top h3 {
+  font-size: 19px;
+  color: var(--burgundy);
+  margin: 4px 0;
+}
+
+.account-order-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.account-order-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.account-order-right strong {
+  font-size: 18px;
+  color: var(--burgundy);
+}
+
+.account-order-items {
+  margin: 8px 0 14px;
+}
+
+.account-order-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-secondary-btn,
+.account-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-secondary-btn {
+  background: #FFFFFF;
+  color: var(--burgundy);
+  border: 1px solid #E8DADD;
+}
+
+.account-secondary-btn:hover {
+  border-color: var(--burgundy);
+}
+
+.account-primary-btn {
+  background: var(--burgundy);
+  color: #FFFFFF;
+  border: 1px solid var(--burgundy);
+}
+
+.account-primary-btn:hover {
+  background: var(--dark-pink);
+  border-color: var(--dark-pink);
+}
+
+.account-order-details {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed #E8DADD;
+}
+
+.account-order-address {
+  background: #FFF9F8;
+  border: 1px solid #F2E3E5;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.account-order-address strong {
+  color: var(--burgundy);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.account-wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 18px;
+}
+
+.account-profile-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px;
+}
+
+.account-profile-card h2 {
+  font-size: 24px;
+  color: var(--burgundy);
+  font-weight: 500;
+}
+
+.account-profile-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.account-reset-box {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.account-reset-box strong {
+  color: var(--burgundy);
+  font-size: 14px;
+}
+
+.account-reset-box p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.account-reset-btn {
+  padding: 9px 16px;
+  border-radius: 5px;
+  border: 1px solid #D9B0B5;
+  background: #FFF5F5;
+  color: #9E3F4D;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-reset-btn:hover {
+  background: #9E3F4D;
+  color: #FFFFFF;
+}
+
+@media (max-width: 850px) {
+  .account-wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar-actions {
+    gap: 12px;
+  }
+
+  .account-stats {
+    width: 100%;
+    justify-content: space-around;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .account-order-top {
+    flex-direction: column;
+  }
+
+  .account-order-right {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .account-wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .account-wishlist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ITEM ADDED TOAST POPUP */
+
+.bag-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  max-width: min(410px, calc(100vw - 32px));
+  padding: 12px 14px;
+  background: #FFFDFB;
+  border: 1px solid #E8D5DA;
+  border-left: 4px solid var(--burgundy);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(84, 43, 58, 0.16);
+  animation: toastSlideIn 0.28s ease-out;
+}
+
+.bag-toast-warning {
+  border-left-color: #C76C86;
+  background: #FFF8F7;
+}
+
+.bag-toast-thumb {
+  position: relative;
+  width: 44px;
+  height: 54px;
+  border-radius: 6px;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.bag-toast-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.bag-toast-check {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4E906C;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  border: 2px solid #FFFDFB;
+}
+
+.bag-toast-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--light-pink);
+  color: var(--burgundy);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.bag-toast-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bag-toast-content strong {
+  color: var(--burgundy);
+  font-size: 13px;
+}
+
+.bag-toast-content span {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bag-toast-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 5px;
+  background: var(--burgundy);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.bag-toast-link:hover {
+  background: var(--dark-pink);
+}
+
+.bag-toast-close {
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.bag-toast-close:hover {
+  color: var(--burgundy);
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .bag-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-toast {
+    animation: none;
+  }
 }

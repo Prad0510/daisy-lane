@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, ArrowLeft, Tag, ArrowRight } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
-import { calculateBagTotals } from "../utils/calculations.js";
+import { calculateBagTotals, formatPrice } from "../utils/calculations.js";
 
 function Bag() {
     const {
@@ -10,13 +10,11 @@ function Bag() {
         updateQuantity,
         removeFromBag,
         removeCoupon,
+        dismissCouponNotice,
         bagCount,
     } = useShop();
 
     const totals = calculateBagTotals(state.bag, state.coupon);
-
-    const formatPrice = (price) =>
-        `₹${price.toLocaleString("en-IN")}`;
 
     const amountForFreeDelivery = Math.max(0, 999 - totals.subtotal);
 
@@ -34,9 +32,18 @@ function Bag() {
                     <div>
                         <p className="section-eyebrow">YOUR LITTLE COLLECTION</p>
                         <h1>Shopping bag</h1>
-                        <p>{bagCount} items in your bag</p>
+                        <p>{bagCount} {bagCount === 1 ? "item" : "items"} in your bag</p>
                     </div>
                 </div>
+
+                {state.couponNotice && (
+                    <div className="coupon-notice" role="status">
+                        <span>{state.couponNotice}</span>
+                        <button type="button" onClick={dismissCouponNotice}>
+                            Dismiss
+                        </button>
+                    </div>
+                )}
 
                 {state.bag.length === 0 ? (
                     <div className="empty-bag">
@@ -148,7 +155,10 @@ function Bag() {
                             </div>
 
                             <div className="price-row">
-                                <span>Coupon discount</span>
+                                <span>
+                                    Coupon discount
+                                    {state.coupon ? ` (${state.coupon.code})` : ""}
+                                </span>
                                 <span>-{formatPrice(totals.couponDiscount)}</span>
                             </div>
 

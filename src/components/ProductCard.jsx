@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Heart, ShoppingBag } from "lucide-react";
+import { useShop } from "../context/ShopContext.jsx";
 
 function ProductCard({ product, onAddToBag }) {
+    const { state, toggleWishlist, showToast } = useShop();
     const [selectedSize, setSelectedSize] = useState("");
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const isWishlisted = state.wishlist.includes(product.id);
 
     const handleAddToBag = () => {
         if (!selectedSize) {
-            alert("Please select a size first!");
+            showToast({
+                type: "warning",
+                title: "Select a size",
+                message: `Please pick a size for ${product.name}.`,
+            });
             return;
         }
 
@@ -38,8 +44,9 @@ function ProductCard({ product, onAddToBag }) {
 
                 <button
                     className={`wishlist-button ${isWishlisted ? "active" : ""}`}
-                    onClick={() => setIsWishlisted(!isWishlisted)}
-                    aria-label="Toggle wishlist"
+                    onClick={() => toggleWishlist(product.id)}
+                    aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                    aria-pressed={isWishlisted}
                 >
                     <Heart
                         size={19}

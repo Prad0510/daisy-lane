@@ -2,11 +2,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Check, Package, ArrowRight, ShoppingBag } from "lucide-react";
-import { useShop } from "../context/ShopContext.jsx";
+import { formatPrice } from "../utils/calculations.js";
 import OrderTimeline from "../components/OrderTimeline.jsx";
 
 function Success() {
-    const { state, removeFromBag, removeCoupon } = useShop();
     const [order, setOrder] = useState(null);
     const navigate = useNavigate();
 
@@ -14,16 +13,15 @@ function Success() {
         const savedOrder = sessionStorage.getItem("daisy-lane-order");
 
         if (savedOrder) {
-            setOrder(JSON.parse(savedOrder));
+            try {
+                setOrder(JSON.parse(savedOrder));
+            } catch {
+                setOrder(null);
+            }
         }
     }, []);
 
     const handleContinueShopping = () => {
-        state.bag.forEach((item) => {
-            removeFromBag(item.id, item.size);
-        });
-
-        removeCoupon();
         sessionStorage.removeItem("daisy-lane-order");
         navigate("/");
     };
@@ -76,7 +74,7 @@ function Success() {
                     <div className="success-details-grid">
                         <div>
                             <span>Amount</span>
-                            <strong>₹{order.amount}</strong>
+                            <strong>{formatPrice(order.amount)}</strong>
                         </div>
 
                         <div>
@@ -120,9 +118,42 @@ function Success() {
                                     <p>Size: {item.size} · Qty: {item.quantity}</p>
                                 </div>
 
-                                <strong>₹{item.price * item.quantity}</strong>
+                                <strong>{formatPrice(item.price * item.quantity)}</strong>
                             </div>
                         ))}
+
+                        {order.totalMRP != null && (
+                            <div className="success-price-breakdown">
+                                <div className="summary-row">
+                                    <span>Total MRP</span>
+                                    <span>{formatPrice(order.totalMRP)}</span>
+                                </div>
+                                <div className="summary-row discount-row">
+                                    <span>Product discount</span>
+                                    <span>-{formatPrice(order.productDiscount)}</span>
+                                </div>
+                                <div className="summary-row">
+                                    <span>
+                                        Coupon discount
+                                        {order.couponCode ? ` (${order.couponCode})` : ""}
+                                    </span>
+                                    <span>-{formatPrice(order.couponDiscount)}</span>
+                                </div>
+                                <div className="summary-row">
+                                    <span>Delivery fee</span>
+                                    <span>
+                                        {order.deliveryFee === 0
+                                            ? "FREE"
+                                            : formatPrice(order.deliveryFee)}
+                                    </span>
+                                </div>
+                                <div className="summary-divider" />
+                                <div className="summary-total">
+                                    <span>Total paid</span>
+                                    <strong>{formatPrice(order.amount)}</strong>
+                                </div>
+                            </div>
+                        )}
                     </div>
                     <OrderTimeline currentStage={0} />
                 </div>
@@ -135,6 +166,10 @@ function Success() {
                     Continue shopping
                     <ArrowRight size={17} />
                 </button>
+
+                <Link to="/account" className="view-orders-link">
+                    View all orders in Account
+                </Link>
 
                 <p className="success-footer-note">
                     Made with ❤️ by Pradnya

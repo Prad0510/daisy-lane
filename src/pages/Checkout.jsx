@@ -1,22 +1,43 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin, Pencil, Check } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
-import { calculateBagTotals } from "../utils/calculations.js";
+import { calculateBagTotals, formatPrice } from "../utils/calculations.js";
 
 function Checkout() {
-    const { state } = useShop();
+    const { state, clearBag, addOrder, updateProfile } = useShop();
+    const navigate = useNavigate();
+    const orderTimerRef = useRef(null);
     const totals = calculateBagTotals(state.bag, state.coupon);
 
+    useEffect(() => {
+        return () => {
+            if (orderTimerRef.current) {
+                clearTimeout(orderTimerRef.current);
+            }
+        };
+    }, []);
+
     const [address, setAddress] = useState({
-        name: "Pradnya",
-        phone: "9876543210",
-        house: "Flat 402, Green Heights",
-        area: "Sector 15, Vashi",
-        city: "Navi Mumbai",
-        pincode: "400703",
+        name: state.profile.name,
+        phone: state.profile.phone,
+        house: state.profile.house,
+        area: state.profile.area,
+        city: state.profile.city,
+        pincode: state.profile.pincode,
     });
+
+    useEffect(() => {
+        setAddress({
+            name: state.profile.name,
+            phone: state.profile.phone,
+            house: state.profile.house,
+            area: state.profile.area,
+            city: state.profile.city,
+            pincode: state.profile.pincode,
+        });
+    }, [state.profile]);
 
     const [editingAddress, setEditingAddress] = useState(false);
 
@@ -148,6 +169,12 @@ function Checkout() {
         const order = {
             id: `DL${Date.now().toString().slice(-8)}`,
             amount: totals.payable,
+            totalMRP: totals.totalMRP,
+            subtotal: totals.subtotal,
+            productDiscount: totals.productDiscount,
+            couponCode: totals.isCouponValid && state.coupon ? state.coupon.code : null,
+            couponDiscount: totals.couponDiscount,
+            deliveryFee: totals.deliveryFee,
             paymentMethod:
                 paymentMethod === "upi"
                     ? `UPI (${upiId.trim() ? upiId.trim() : upiOption})`
@@ -160,12 +187,15 @@ function Checkout() {
             items: state.bag,
             date: new Date().toLocaleString("en-IN"),
             deliveryDate: "Within 5–7 business days",
+            currentStage: 0,
         };
 
         sessionStorage.setItem("daisy-lane-order", JSON.stringify(order));
+        addOrder(order);
 
-        setTimeout(() => {
-            window.location.href = "/success";
+        orderTimerRef.current = setTimeout(() => {
+            clearBag();
+            navigate("/success", { replace: true });
         }, 1200);
     };
 
@@ -179,6 +209,7 @@ function Checkout() {
     const saveAddress = (e) => {
         e.preventDefault();
         setAddress(addressForm);
+        updateProfile(addressForm);
         setEditingAddress(false);
     };
 
@@ -441,7 +472,7 @@ function Checkout() {
 
                         {paymentMethod === "cod" && (
                             <div className="payment-details">
-                                <p>Pay ₹{totals.payable} in cash when your order is delivered.</p>
+                                <p>Pay {formatPrice(totals.payable)} in cash when your order is delivered.</p>
                             </div>
                         )}
 
@@ -463,7 +494,7 @@ function Checkout() {
                                     <h4>{item.name}</h4>
                                     <p>Size: {item.size} · Qty: {item.quantity}</p>
                                 </div>
-                                <strong>₹{item.price * item.quantity}</strong>
+                                <strong>{formatPrice(item.price * item.quantity)}</strong>
                             </div>
                         ))}
                     </div>
@@ -471,27 +502,35 @@ function Checkout() {
                     <div className="summary-divider" />
 
                     <div className="summary-row">
-                        <span>Subtotal</span>
-                        <span>₹{totals.subtotal}</span>
+                        <span>Total MRP</span>
+                        <span>{formatPrice(totals.totalMRP)}</span>
+                    </div>
+
+                    <div className="summary-row discount-row">
+                        <span>Product discount</span>
+                        <span>-{formatPrice(totals.productDiscount)}</span>
+                    </div>
+
+                    <div className="summary-row">
+                        <span>
+                            Coupon discount
+                            {totals.isCouponValid && state.coupon
+                                ? ` (${state.coupon.code})`
+                                : ""}
+                        </span>
+                        <span>-{formatPrice(totals.couponDiscount)}</span>
                     </div>
 
                     <div className="summary-row">
                         <span>Delivery fee</span>
-                        <span>{totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</span>
+                        <span>{totals.deliveryFee === 0 ? "FREE" : formatPrice(totals.deliveryFee)}</span>
                     </div>
-
-                    {totals.couponDiscount > 0 && (
-                        <div className="summary-row discount-row">
-                            <span>Coupon discount</span>
-                            <span>-₹{totals.couponDiscount}</span>
-                        </div>
-                    )}
 
                     <div className="summary-divider" />
 
                     <div className="summary-total">
                         <span>Payable amount</span>
-                        <strong>₹{totals.payable}</strong>
+                        <strong>{formatPrice(totals.payable)}</strong>
                     </div>
 
                     <p className="checkout-note">
@@ -505,7 +544,7 @@ function Checkout() {
                     >
                         {isProcessing
                             ? "Processing your order..."
-                            : `Pay ₹${totals.payable}`}
+                            : `Pay ${formatPrice(totals.payable)}`}
                     </button>
 
                     <p className="secure-payment-text">

@@ -2,19 +2,25 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Tag, CheckCircle2, Sparkles, Gift } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
-import { getEligibleSubtotal } from "../utils/calculations.js";
+import {
+    calculateBagTotals,
+    formatPrice,
+    validateCoupon,
+} from "../utils/calculations.js";
 import coupons from "../data/coupons.js";
 
 const COUPON_FILTERS = ["All Offers", "Christmas Offers", "New Arrivals", "Everyday"];
 
 function Coupons() {
-    const { state, applyCoupon } = useShop();
+    const { state, applyCoupon, bagCount } = useShop();
     const navigate = useNavigate();
 
     const [couponCode, setCouponCode] = useState("");
     const [activeFilter, setActiveFilter] = useState("All Offers");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    const totals = calculateBagTotals(state.bag, state.coupon);
 
     const filteredCoupons = useMemo(() => {
         if (activeFilter === "Christmas Offers") {
@@ -31,42 +37,7 @@ function Coupons() {
         return coupons;
     }, [activeFilter]);
 
-    const checkCoupon = (coupon) => {
-        const couponDate = new Date(
-            coupon.expiry.replace(
-                /(\d{2}) (\w{3}) (\d{4})/,
-                "$2 $1, $3"
-            )
-        );
-        couponDate.setHours(23, 59, 59, 999);
-
-        if (couponDate < new Date()) {
-            return "This coupon has expired.";
-        }
-
-        const scope = coupon.scope || "all";
-        const eligibleSubtotal = getEligibleSubtotal(state.bag, scope);
-
-        if (scope === "christmas" && eligibleSubtotal === 0) {
-            return "Add a Christmas Festive Edit piece to unlock this offer.";
-        }
-
-        if (scope === "newArrival" && eligibleSubtotal === 0) {
-            return "Add a New Arrival piece to unlock this offer.";
-        }
-
-        if (eligibleSubtotal < coupon.minOrder) {
-            const label =
-                scope === "christmas"
-                    ? " in Christmas Festive items"
-                    : scope === "newArrival"
-                        ? " in New Arrival items"
-                        : "";
-            return `Add ₹${(coupon.minOrder - eligibleSubtotal).toLocaleString("en-IN")} more${label} to use this coupon.`;
-        }
-
-        return "";
-    };
+    const checkCoupon = (coupon) => validateCoupon(coupon, state.bag);
 
     const handleApply = (coupon) => {
         const reason = checkCoupon(coupon);
@@ -117,6 +88,19 @@ function Coupons() {
                 <p className="coupon-subtitle">
                     Festive Christmas treats, New Arrival perks, and everyday Daisy Lane savings.
                 </p>
+
+                <div className="coupon-bag-sync">
+                    <span>
+                        Bag: <strong>{bagCount} {bagCount === 1 ? "item" : "items"}</strong> · Subtotal <strong>{formatPrice(totals.subtotal)}</strong>
+                    </span>
+                    <span>
+                        {state.coupon ? (
+                            <>Applied: <strong>{state.coupon.code}</strong> (-{formatPrice(totals.couponDiscount)})</>
+                        ) : (
+                            <>Payable: <strong>{formatPrice(totals.payable)}</strong></>
+                        )}
+                    </span>
+                </div>
 
                 <div className="manual-coupon">
                     <Tag size={20} />

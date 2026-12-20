@@ -3301,3 +3301,794 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* =========================================
+   DESKTOP & MOBILE RESPONSIVE POLISH
+========================================= */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-width: 320px;
+}
+
+/* Keep footers anchored cleanly on short pages */
+.shop-page,
+.bag-page,
+.coupon-page,
+.checkout-page,
+.success-page,
+.account-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.shop-page > main,
+.bag-page > main,
+.coupon-page > main,
+.checkout-page > main,
+.success-page > main,
+.account-page > main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Consistent desktop container widths & alignment */
+.navbar {
+  padding: 18px 6%;
+  gap: 16px;
+}
+
+.logo,
+.nav-links button,
+.bag-link,
+.back-link {
+  white-space: nowrap;
+}
+
+.christmas-flash-sale {
+  max-width: 1320px;
+  margin: 20px auto;
+  width: calc(100% - 12%);
+  padding: 32px 24px 66px;
+}
+
+.collection-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 56px 5% 72px;
+}
+
+.collection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.size-selector {
+  flex-wrap: wrap;
+}
+
+.bag-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 44px 5% 72px;
+}
+
+.bag-item-image {
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.checkout-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 36px auto 64px;
+  padding: 0 5%;
+}
+
+.coupon-container {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 44px 5% 72px;
+}
+
+.account-container {
+  max-width: 1120px;
+  padding: 36px 5% 72px;
+}
+
+/* Tablet / small desktop adjustments */
+@media (max-width: 960px) {
+  .navbar {
+    padding: 16px 5%;
+  }
+
+  .nav-links {
+    gap: 20px;
+  }
+
+  .bag-layout,
+  .checkout-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .price-card,
+  .checkout-summary {
+    position: static;
+  }
+}
+
+/* Mobile view polish */
+@media (max-width: 680px) {
+  .christmas-announcement {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .navbar {
+    padding: 14px 4%;
+    gap: 10px;
+  }
+
+  .logo,
+  .checkout-logo {
+    font-size: 22px;
+  }
+
+  .navbar-actions {
+    gap: 12px;
+  }
+
+  .bag-link {
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .christmas-flash-sale {
+    width: calc(100% - 8%);
+    margin: 14px auto;
+    padding: 24px 14px 58px;
+  }
+
+  .flash-sale-sleigh {
+    width: 210px;
+    left: -230px;
+    bottom: 3px;
+  }
+
+  .christmas-hero {
+    min-height: 360px;
+  }
+
+  .christmas-hero-content {
+    padding: 42px 16px;
+  }
+
+  .christmas-hero h1 {
+    font-size: clamp(34px, 9vw, 44px);
+    margin: 14px 0;
+  }
+
+  .christmas-hero-bottom {
+    margin-top: 28px;
+  }
+
+  .christmas-sale-strip {
+    padding: 20px 6%;
+    gap: 14px;
+  }
+
+  .collection-section {
+    padding: 36px 4% 56px;
+  }
+
+  .collection-heading h2 {
+    font-size: 26px;
+  }
+
+  .shop-toolbar {
+    margin: 24px 0 20px;
+    gap: 12px;
+  }
+
+  .filter-button {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .sort-control {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 6px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .product-details {
+    padding: 10px;
+  }
+
+  .product-name {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .product-pricing {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .discount-badge,
+  .new-arrival-badge {
+    top: 8px;
+    left: 8px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+
+  .wishlist-button {
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .size-selector {
+    gap: 5px;
+    margin: 10px 0;
+  }
+
+  .size-option {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+  }
+
+  .add-to-bag-button {
+    padding: 9px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .bag-container,
+  .coupon-container,
+  .account-container {
+    padding: 28px 4% 56px;
+  }
+
+  .checkout-container {
+    margin: 24px auto 48px;
+    padding: 0 4%;
+  }
+
+  .checkout-header,
+  .bag-header {
+    padding: 14px 4%;
+  }
+
+  .manual-coupon {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .manual-coupon button {
+    padding: 9px 14px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .coupon-card-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .account-header-card {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .account-identity h1 {
+    font-size: 24px;
+  }
+
+  .account-order-card,
+  .account-profile-card {
+    padding: 16px;
+  }
+
+  .account-wishlist-grid {
+    gap: 16px 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .product-grid,
+  .account-wishlist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CANCEL ORDER UI */
+
+.account-order-card.cancelled {
+  border-color: #ECDADC;
+  background: #FFFCFC;
+}
+
+.cancelled-label {
+  color: #9E3F4D;
+  background: #FBECEF;
+  padding: 6px 9px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.account-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #FFF6F6;
+  color: #9E3F4D;
+  border: 1px solid #E5C1C6;
+}
+
+.account-cancel-btn:hover {
+  background: #9E3F4D;
+  color: #FFFFFF;
+  border-color: #9E3F4D;
+}
+
+.cancel-confirm-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 9px;
+  background: #FFF8F7;
+  border: 1px solid #EAD1D5;
+}
+
+.cancel-confirm-title {
+  color: var(--burgundy);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.cancel-confirm-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.cancel-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cancel-reasons .filter-button {
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.cancel-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-confirm-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #9E3F4D;
+  color: #FFFFFF;
+  border: 1px solid #9E3F4D;
+}
+
+.account-confirm-cancel-btn:hover {
+  background: #802F3B;
+}
+
+.order-cancelled-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #FBECEF;
+  border: 1px solid #EAD1D5;
+  color: #8F3442;
+}
+
+.order-cancelled-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.order-cancelled-banner strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+
+.order-cancelled-banner p {
+  font-size: 12px;
+  color: #7D4B53;
+}
+
+@media (max-width: 680px) {
+  .account-order-actions {
+    justify-content: stretch;
+  }
+
+  .account-order-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .cancel-confirm-actions {
+    justify-content: stretch;
+  }
+
+  .cancel-confirm-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* MANUAL COUPON ENTRY & VALIDATION FEEDBACK */
+
+.manual-coupon.has-error,
+.bag-coupon-form.has-error {
+  border-color: #C74A5A;
+  background: #FFF8F8;
+}
+
+.coupon-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+
+.coupon-feedback svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bag-coupon-box {
+  margin: 18px 0 22px;
+}
+
+.bag-coupon-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #FFFDFB;
+  border: 1px dashed #D9A6B4;
+  border-radius: 6px;
+}
+
+.bag-coupon-form svg {
+  color: #C76C86;
+  flex-shrink: 0;
+}
+
+.bag-coupon-form input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--burgundy);
+}
+
+.bag-coupon-form button {
+  border: none;
+  background: var(--burgundy);
+  color: #FFFFFF;
+  padding: 7px 13px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.bag-coupon-form button:hover {
+  background: var(--dark-pink);
+}
+
+.view-offers-link {
+  display: inline-block;
+  margin-top: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dark-pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.view-offers-link:hover {
+  color: var(--burgundy);
+}
+
+/* PAYMENT FAILURE & RETRY BANNER */
+
+.payment-failure-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 15px 16px;
+  border-radius: 9px;
+  background: #FFF4F5;
+  border: 1px solid #E8BFC4;
+  color: #8F3442;
+}
+
+.payment-failure-banner > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.payment-failure-body {
+  flex: 1;
+  min-width: 200px;
+}
+
+.payment-failure-body strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.payment-failure-body p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.payment-failure-hint {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.payment-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 5px;
+  border: 1px solid #9E3F4D;
+  background: #9E3F4D;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.payment-retry-btn:hover:not(:disabled) {
+  background: #7D2C39;
+}
+
+.payment-retry-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* SUCCESS RECEIPT ACTIONS */
+
+.receipt-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.receipt-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 7px;
+  border: 1px solid #E2CED3;
+  background: #FFFFFF;
+  color: var(--burgundy);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.receipt-action-btn:hover {
+  border-color: var(--burgundy);
+  background: #FFF8F9;
+}
+
+@media (max-width: 500px) {
+  .receipt-actions {
+    flex-direction: column;
+  }
+}
+
+/* BAG SIZE SELECTOR */
+
+.bag-item-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bag-size-select {
+  padding: 4px 8px;
+  border: 1px solid #E2CED3;
+  border-radius: 5px;
+  background: #FFFDFB;
+  color: var(--burgundy);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bag-size-select:focus {
+  outline: 2px solid var(--dark-pink);
+  outline-offset: 1px;
+}
+
+/* PRODUCT SKELETON LOADER */
+
+.product-skeleton-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.skeleton-image {
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(90deg, #F6E9EC 25%, #FDF4F6 50%, #F6E9EC 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s infinite linear;
+}
+
+.skeleton-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #F6E9EC 25%, #FDF4F6 50%, #F6E9EC 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s infinite linear;
+}
+
+.skeleton-line.short {
+  width: 42%;
+  height: 9px;
+}
+
+.skeleton-line.medium {
+  width: 65%;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* SUCCESS ICON POP ANIMATION */
+
+.success-icon {
+  animation: successPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes successPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* MOBILE STICKY CHECKOUT PAY BAR */
+
+.mobile-sticky-pay {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .checkout-page {
+    padding-bottom: 76px;
+  }
+
+  .mobile-sticky-pay {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 5%;
+    background: #FFFFFF;
+    border-top: 1px solid #EAD5DA;
+    box-shadow: 0 -6px 20px rgba(84, 43, 58, 0.08);
+  }
+
+  .mobile-sticky-pay > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-sticky-pay span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .mobile-sticky-pay strong {
+    font-size: 17px;
+    color: var(--burgundy);
+  }
+
+  .mobile-sticky-pay .place-order-btn {
+    width: auto;
+    min-width: 170px;
+    margin-top: 0;
+    padding: 12px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-image,
+  .skeleton-line,
+  .success-icon {
+    animation: none;
+  }
+}

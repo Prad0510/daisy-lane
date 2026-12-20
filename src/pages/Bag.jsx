@@ -1,22 +1,55 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Minus, Plus, Trash2, ArrowLeft, Tag, ArrowRight } from "lucide-react";
+import { Minus, Plus, Trash2, ArrowLeft, Tag, ArrowRight, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
-import { calculateBagTotals, formatPrice } from "../utils/calculations.js";
+import {
+    calculateBagTotals,
+    formatPrice,
+    validateManualCouponCode,
+} from "../utils/calculations.js";
+import coupons from "../data/coupons.js";
 
 function Bag() {
     const {
         state,
         updateQuantity,
+        updateSize,
         removeFromBag,
+        applyCoupon,
         removeCoupon,
         dismissCouponNotice,
         bagCount,
     } = useShop();
 
+    const [manualCode, setManualCode] = useState("");
+    const [couponError, setCouponError] = useState("");
+    const [couponSuccess, setCouponSuccess] = useState("");
+
     const totals = calculateBagTotals(state.bag, state.coupon);
 
     const amountForFreeDelivery = Math.max(0, 999 - totals.subtotal);
+
+    const handleManualCouponSubmit = (e) => {
+        e.preventDefault();
+        const { coupon, error } = validateManualCouponCode(
+            manualCode,
+            state.bag,
+            coupons,
+            state.coupon
+        );
+
+        if (error) {
+            setCouponError(error);
+            setCouponSuccess("");
+            return;
+        }
+
+        applyCoupon(coupon);
+        setCouponError("");
+        setCouponSuccess(`${coupon.code} applied!`);
+        setManualCode("");
+    };
 
     return (
         <div className="bag-page">
@@ -71,9 +104,23 @@ function Bag() {
                                     <div className="bag-item-details">
                                         <p className="product-brand">{item.brand}</p>
                                         <h3>{item.name}</h3>
-                                        <p className="bag-item-size">
-                                            Size: <strong>{item.size}</strong>
-                                        </p>
+                                        <label className="bag-item-size">
+                                            Size:{" "}
+                                            <select
+                                                className="bag-size-select"
+                                                value={item.size}
+                                                onChange={(e) =>
+                                                    updateSize(item.id, item.size, e.target.value)
+                                                }
+                                                aria-label={`Change size for ${item.name}`}
+                                            >
+                                                {(item.sizes || ["XS", "S", "M", "L", "XL"]).map((sizeOption) => (
+                                                    <option key={sizeOption} value={sizeOption}>
+                                                        {sizeOption}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
 
                                         <div className="bag-item-prices">
                                             <strong>{formatPrice(item.price)}</strong>
@@ -171,22 +218,65 @@ function Bag() {
                                 </span>
                             </div>
 
-                            <div className="coupon-entry">
-                                <div>
-                                    <Tag size={17} />
-                                    <span>
-                                        {state.coupon
-                                            ? `Applied: ${state.coupon.code}`
-                                            : "Have a coupon?"}
-                                    </span>
+                            {state.coupon ? (
+                                <div className="coupon-entry">
+                                    <div>
+                                        <Tag size={17} />
+                                        <span>Applied: <strong>{state.coupon.code}</strong></span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            removeCoupon();
+                                            setCouponSuccess("");
+                                            setCouponError("");
+                                        }}
+                                    >
+                                        Remove
+                                    </button>
                                 </div>
+                            ) : (
+                                <div className="bag-coupon-box">
+                                    <form
+                                        className={`bag-coupon-form ${couponError ? "has-error" : ""}`}
+                                        onSubmit={handleManualCouponSubmit}
+                                        noValidate
+                                    >
+                                        <Tag size={16} />
+                                        <input
+                                            type="text"
+                                            placeholder="Enter coupon code"
+                                            value={manualCode}
+                                            onChange={(e) => {
+                                                setManualCode(e.target.value.toUpperCase());
+                                                if (couponError) setCouponError("");
+                                                if (couponSuccess) setCouponSuccess("");
+                                            }}
+                                            aria-label="Coupon code"
+                                            aria-invalid={Boolean(couponError)}
+                                        />
+                                        <button type="submit">Apply</button>
+                                    </form>
 
-                                {state.coupon ? (
-                                    <button onClick={removeCoupon}>Remove</button>
-                                ) : (
-                                    <Link to="/coupons">Apply</Link>
-                                )}
-                            </div>
+                                    {couponError && (
+                                        <p className="coupon-feedback coupon-error" role="alert">
+                                            <AlertCircle size={14} />
+                                            <span>{couponError}</span>
+                                        </p>
+                                    )}
+
+                                    {couponSuccess && (
+                                        <p className="coupon-feedback coupon-success" role="status">
+                                            <CheckCircle2 size={14} />
+                                            <span>{couponSuccess}</span>
+                                        </p>
+                                    )}
+
+                                    <Link to="/coupons" className="view-offers-link">
+                                        Browse all available offers →
+                                    </Link>
+                                </div>
+                            )}
 
                             <div className="price-total">
                                 <strong>Amount payable</strong>

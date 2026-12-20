@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, MapPin, Pencil, Check } from "lucide-react";
+import { ArrowLeft, MapPin, Pencil, Check, AlertCircle, RotateCcw } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
 import { calculateBagTotals, formatPrice } from "../utils/calculations.js";
 
@@ -55,6 +55,7 @@ function Checkout() {
     });
     const [selectedBank, setSelectedBank] = useState("");
     const [paymentError, setPaymentError] = useState("");
+    const [paymentFailure, setPaymentFailure] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
 
     const detectCardType = (number) => {
@@ -153,6 +154,16 @@ function Checkout() {
         return "";
     };
 
+    const getMockPaymentFailure = () => {
+        if (paymentMethod === "upi" && upiId.trim().toLowerCase() === "fail@upi") {
+            return "UPI payment failed for fail@upi. Your bank did not approve this request (simulated).";
+        }
+        if (paymentMethod === "card" && /^0{3,4}$/.test(cardDetails.cvv.trim())) {
+            return "Card payment was declined by the issuing bank (simulated).";
+        }
+        return "";
+    };
+
     const handlePlaceOrder = () => {
         if (isProcessing) return;
 
@@ -160,40 +171,49 @@ function Checkout() {
 
         if (error) {
             setPaymentError(error);
+            setPaymentFailure("");
             return;
         }
 
         setPaymentError("");
+        setPaymentFailure("");
         setIsProcessing(true);
 
-        const order = {
-            id: `DL${Date.now().toString().slice(-8)}`,
-            amount: totals.payable,
-            totalMRP: totals.totalMRP,
-            subtotal: totals.subtotal,
-            productDiscount: totals.productDiscount,
-            couponCode: totals.isCouponValid && state.coupon ? state.coupon.code : null,
-            couponDiscount: totals.couponDiscount,
-            deliveryFee: totals.deliveryFee,
-            paymentMethod:
-                paymentMethod === "upi"
-                    ? `UPI (${upiId.trim() ? upiId.trim() : upiOption})`
-                    : paymentMethod === "card"
-                        ? `Card (${detectCardType(cardDetails.number) || "Other"})`
-                        : paymentMethod === "netbanking"
-                            ? `Net Banking (${selectedBank})`
-                            : "Cash on Delivery",
-            address,
-            items: state.bag,
-            date: new Date().toLocaleString("en-IN"),
-            deliveryDate: "Within 5–7 business days",
-            currentStage: 0,
-        };
-
-        sessionStorage.setItem("daisy-lane-order", JSON.stringify(order));
-        addOrder(order);
+        const simulatedFailure = getMockPaymentFailure();
 
         orderTimerRef.current = setTimeout(() => {
+            if (simulatedFailure) {
+                setIsProcessing(false);
+                setPaymentFailure(simulatedFailure);
+                return;
+            }
+
+            const order = {
+                id: `DL${Date.now().toString().slice(-8)}`,
+                amount: totals.payable,
+                totalMRP: totals.totalMRP,
+                subtotal: totals.subtotal,
+                productDiscount: totals.productDiscount,
+                couponCode: totals.isCouponValid && state.coupon ? state.coupon.code : null,
+                couponDiscount: totals.couponDiscount,
+                deliveryFee: totals.deliveryFee,
+                paymentMethod:
+                    paymentMethod === "upi"
+                        ? `UPI (${upiId.trim() ? upiId.trim() : upiOption})`
+                        : paymentMethod === "card"
+                            ? `Card (${detectCardType(cardDetails.number) || "Other"})`
+                            : paymentMethod === "netbanking"
+                                ? `Net Banking (${selectedBank})`
+                                : "Cash on Delivery",
+                address,
+                items: state.bag,
+                date: new Date().toLocaleString("en-IN"),
+                deliveryDate: "Within 5–7 business days",
+                currentStage: 0,
+            };
+
+            sessionStorage.setItem("daisy-lane-order", JSON.stringify(order));
+            addOrder(order);
             clearBag();
             navigate("/success", { replace: true });
         }, 1200);
@@ -334,6 +354,7 @@ function Checkout() {
                                     onClick={() => {
                                         setPaymentMethod(method.id);
                                         setPaymentError("");
+                                        setPaymentFailure("");
                                     }}
                                     disabled={method.id === "cod" && totals.payable >= 5000}
                                 >
@@ -376,8 +397,14 @@ function Checkout() {
                                         type="text"
                                         placeholder="yourname@bank"
                                         value={upiId}
-                                        onChange={(e) => setUpiId(e.target.value)}
+                                        onChange={(e) => {
+                                            setUpiId(e.target.value);
+                                            if (paymentFailure) setPaymentFailure("");
+                                        }}
                                     />
+                                    <small className="mock-payment-note">
+                                        Tip: Enter <code>fail@upi</code> to test a failed payment &amp; retry flow.
+                                    </small>
                                 </label>
                             </div>
                         )}
@@ -447,11 +474,38 @@ function Checkout() {
                             <div className="payment-details">
                                 <h3>Select your bank</h3>
 
+                                <div className="upi-apps">
+                                    {[
+                                        "State Bank of India",
+                                        "HDFC Bank",
+                                        "ICICI Bank",
+                                        "Axis Bank",
+                                    ].map((bank) => (
+                                        <button
+                                            type="button"
+                                            key={bank}
+                                            className={selectedBank === bank ? "active" : ""}
+                                            onClick={() => {
+                                                setSelectedBank(bank);
+                                                setPaymentError("");
+                                                setPaymentFailure("");
+                                            }}
+                                        >
+                                            {bank}
+                                        </button>
+                                    ))}
+                                </div>
+
                                 <select
                                     value={selectedBank}
-                                    onChange={(e) => setSelectedBank(e.target.value)}
+                                    onChange={(e) => {
+                                        setSelectedBank(e.target.value);
+                                        setPaymentError("");
+                                        setPaymentFailure("");
+                                    }}
+                                    aria-label="Choose a bank"
                                 >
-                                    <option value="">Choose a bank</option>
+                                    <option value="">Choose another bank</option>
                                     {[
                                         "State Bank of India",
                                         "HDFC Bank",
@@ -478,6 +532,27 @@ function Checkout() {
 
                         {paymentError && (
                             <p className="payment-error">{paymentError}</p>
+                        )}
+
+                        {paymentFailure && (
+                            <div className="payment-failure-banner" role="alert">
+                                <AlertCircle size={18} />
+                                <div className="payment-failure-body">
+                                    <strong>Payment failed</strong>
+                                    <p>{paymentFailure}</p>
+                                    <p className="payment-failure-hint">
+                                        Update your UPI ID (or switch payment method) and try again. Your bag is untouched.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="payment-retry-btn"
+                                    onClick={handlePlaceOrder}
+                                    disabled={isProcessing}
+                                >
+                                    <RotateCcw size={14} /> Retry payment
+                                </button>
+                            </div>
                         )}
                     </section>
 
@@ -540,7 +615,7 @@ function Checkout() {
                     <button
                         className="place-order-btn"
                         onClick={handlePlaceOrder}
-                        disabled={isProcessing}
+                        disabled={isProcessing || validatePayment() !== ""}
                     >
                         {isProcessing
                             ? "Processing your order..."
@@ -557,6 +632,23 @@ function Checkout() {
             <footer className="checkout-footer">
                 Made with ❤️ by Pradnya
             </footer>
+
+            <div className="mobile-sticky-pay">
+                <div>
+                    <span>Payable</span>
+                    <strong>{formatPrice(totals.payable)}</strong>
+                </div>
+                <button
+                    type="button"
+                    className="place-order-btn"
+                    onClick={handlePlaceOrder}
+                    disabled={isProcessing || validatePayment() !== ""}
+                >
+                    {isProcessing
+                        ? "Processing..."
+                        : `Pay ${formatPrice(totals.payable)}`}
+                </button>
+            </div>
         </div>
     );
 }

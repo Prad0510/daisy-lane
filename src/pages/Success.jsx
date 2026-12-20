@@ -1,11 +1,56 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Check, Package, ArrowRight, ShoppingBag } from "lucide-react";
+import { Check, Package, ArrowRight, ShoppingBag, Download, Share2 } from "lucide-react";
+import { useShop } from "../context/ShopContext.jsx";
 import { formatPrice } from "../utils/calculations.js";
 import OrderTimeline from "../components/OrderTimeline.jsx";
 
+function buildReceiptText(order) {
+    const lines = [
+        "====================================",
+        "         DAISY LANE RECEIPT",
+        "====================================",
+        `Order ID       : ${order.id}`,
+        `Date           : ${order.date}`,
+        `Payment Method : ${order.paymentMethod}`,
+        `Status         : ${order.status === "cancelled" ? "CANCELLED" : "CONFIRMED"}`,
+        "",
+        "Delivering To:",
+        `  ${order.address.name}`,
+        `  ${order.address.house}, ${order.address.area}`,
+        `  ${order.address.city} - ${order.address.pincode}`,
+        `  Phone: ${order.address.phone}`,
+        "",
+        "Items:",
+        ...order.items.map(
+            (item) =>
+                `  - ${item.name} (Size: ${item.size}, Qty: ${item.quantity}) : ${formatPrice(item.price * item.quantity)}`
+        ),
+        "",
+    ];
+
+    if (order.totalMRP != null) {
+        lines.push(
+            `Total MRP       : ${formatPrice(order.totalMRP)}`,
+            `Product Discount: -${formatPrice(order.productDiscount)}`,
+            `Coupon Discount : -${formatPrice(order.couponDiscount)}${order.couponCode ? ` (${order.couponCode})` : ""}`,
+            `Delivery Fee    : ${order.deliveryFee === 0 ? "FREE" : formatPrice(order.deliveryFee)}`
+        );
+    }
+
+    lines.push(
+        "------------------------------------",
+        `Total Paid      : ${formatPrice(order.amount)}`,
+        "====================================",
+        "Thank you for shopping with daisy lane."
+    );
+
+    return lines.join("\n");
+}
+
 function Success() {
+    const { showToast } = useShop();
     const [order, setOrder] = useState(null);
     const navigate = useNavigate();
 
@@ -20,6 +65,58 @@ function Success() {
             }
         }
     }, []);
+
+    const handleDownloadReceipt = () => {
+        if (!order) return;
+        const receipt = buildReceiptText(order);
+        const blob = new Blob([receipt], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `daisy-lane-receipt-${order.id}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        showToast({
+            type: "success",
+            title: "Receipt downloaded",
+            message: `Saved daisy-lane-receipt-${order.id}.txt`,
+        });
+    };
+
+    const handleShareReceipt = async () => {
+        if (!order) return;
+        const receipt = buildReceiptText(order);
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: `Daisy Lane Receipt - ${order.id}`,
+                    text: receipt,
+                });
+                return;
+            } catch (err) {
+                if (err?.name === "AbortError") return;
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(receipt);
+            showToast({
+                type: "success",
+                title: "Receipt copied",
+                message: `Receipt for ${order.id} copied to clipboard.`,
+            });
+        } catch {
+            showToast({
+                type: "warning",
+                title: "Unable to share",
+                message: "Please use Download receipt instead.",
+            });
+        }
+    };
 
     const handleContinueShopping = () => {
         sessionStorage.removeItem("daisy-lane-order");
@@ -156,6 +253,26 @@ function Success() {
                         )}
                     </div>
                     <OrderTimeline currentStage={0} />
+                </div>
+
+                <div className="receipt-actions">
+                    <button
+                        type="button"
+                        className="receipt-action-btn"
+                        onClick={handleDownloadReceipt}
+                    >
+                        <Download size={16} />
+                        Download receipt
+                    </button>
+
+                    <button
+                        type="button"
+                        className="receipt-action-btn"
+                        onClick={handleShareReceipt}
+                    >
+                        <Share2 size={16} />
+                        Share receipt
+                    </button>
                 </div>
 
                 <button

@@ -201,6 +201,38 @@ function shopReducer(state, action) {
             };
         }
 
+        case "UPDATE_SIZE": {
+            const { id, oldSize, newSize } = action;
+            if (!newSize || oldSize === newSize) return state;
+
+            const targetExisting = state.bag.find(
+                (item) => item.id === id && item.size === newSize
+            );
+            const sourceItem = state.bag.find(
+                (item) => item.id === id && item.size === oldSize
+            );
+            if (!sourceItem) return state;
+
+            const updatedBag = targetExisting
+                ? state.bag
+                    .map((item) =>
+                        item.id === id && item.size === newSize
+                            ? { ...item, quantity: item.quantity + sourceItem.quantity }
+                            : item
+                    )
+                    .filter((item) => !(item.id === id && item.size === oldSize))
+                : state.bag.map((item) =>
+                    item.id === id && item.size === oldSize
+                        ? { ...item, size: newSize }
+                        : item
+                );
+
+            return {
+                ...state,
+                bag: updatedBag,
+            };
+        }
+
         case "APPLY_COUPON": {
             const reason = validateCoupon(action.coupon, state.bag);
             if (reason) {
@@ -244,6 +276,22 @@ function shopReducer(state, action) {
             return {
                 ...state,
                 orders: [action.order, ...filtered],
+            };
+        }
+
+        case "CANCEL_ORDER": {
+            return {
+                ...state,
+                orders: state.orders.map((order) =>
+                    order.id === action.orderId
+                        ? {
+                            ...order,
+                            status: "cancelled",
+                            cancelledAt: action.cancelledAt,
+                            cancelReason: action.reason || "",
+                        }
+                        : order
+                ),
             };
         }
 
@@ -426,6 +474,15 @@ export function ShopProvider({ children }) {
         dispatch({ type: "REMOVE_FROM_BAG", id, size });
     };
 
+    const updateSize = (id, oldSize, newSize) => {
+        dispatch({ type: "UPDATE_SIZE", id, oldSize, newSize });
+        showToast({
+            type: "success",
+            title: "Size updated",
+            message: `Changed size from ${oldSize} to ${newSize}`,
+        });
+    };
+
     const applyCoupon = (coupon) => {
         dispatch({ type: "APPLY_COUPON", coupon });
     };
@@ -444,6 +501,37 @@ export function ShopProvider({ children }) {
 
     const addOrder = (order) => {
         dispatch({ type: "ADD_ORDER", order });
+    };
+
+    const cancelOrder = (orderId, reason = "") => {
+        const cancelledAt = new Date().toLocaleString("en-IN");
+        dispatch({ type: "CANCEL_ORDER", orderId, reason, cancelledAt });
+
+        try {
+            const recentOrder = safeParseJSON(
+                sessionStorage.getItem("daisy-lane-order"),
+                null
+            );
+            if (recentOrder?.id === orderId) {
+                sessionStorage.setItem(
+                    "daisy-lane-order",
+                    JSON.stringify({
+                        ...recentOrder,
+                        status: "cancelled",
+                        cancelledAt,
+                        cancelReason: reason,
+                    })
+                );
+            }
+        } catch {
+            // Ignore sessionStorage errors
+        }
+
+        showToast({
+            type: "warning",
+            title: "Order cancelled",
+            message: `Order ${orderId} has been cancelled.`,
+        });
     };
 
     const toggleWishlist = (productId) => {
@@ -467,12 +555,14 @@ export function ShopProvider({ children }) {
                 bagCount,
                 wishlistCount,
                 updateQuantity,
+                updateSize,
                 removeFromBag,
                 applyCoupon,
                 removeCoupon,
                 clearBag,
                 dismissCouponNotice,
                 addOrder,
+                cancelOrder,
                 toggleWishlist,
                 updateProfile,
                 resetDemoData,

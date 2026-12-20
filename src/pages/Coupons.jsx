@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Tag, CheckCircle2, Sparkles, Gift } from "lucide-react";
+import { ArrowLeft, Tag, CheckCircle2, Sparkles, Gift, AlertCircle } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
 import {
     calculateBagTotals,
     formatPrice,
     validateCoupon,
+    validateManualCouponCode,
 } from "../utils/calculations.js";
 import coupons from "../data/coupons.js";
 
@@ -14,11 +15,20 @@ const COUPON_FILTERS = ["All Offers", "Christmas Offers", "New Arrivals", "Every
 function Coupons() {
     const { state, applyCoupon, bagCount } = useShop();
     const navigate = useNavigate();
+    const redirectTimerRef = useRef(null);
 
     const [couponCode, setCouponCode] = useState("");
     const [activeFilter, setActiveFilter] = useState("All Offers");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    useEffect(() => {
+        return () => {
+            if (redirectTimerRef.current) {
+                clearTimeout(redirectTimerRef.current);
+            }
+        };
+    }, []);
 
     const totals = calculateBagTotals(state.bag, state.coupon);
 
@@ -50,20 +60,25 @@ function Coupons() {
 
         applyCoupon(coupon);
         setError("");
-        setSuccess(`${coupon.code} applied successfully!`);
+        setSuccess(`${coupon.code} applied! Redirecting to your bag...`);
 
-        setTimeout(() => navigate("/bag"), 700);
+        if (redirectTimerRef.current) {
+            clearTimeout(redirectTimerRef.current);
+        }
+        redirectTimerRef.current = setTimeout(() => navigate("/bag"), 700);
     };
 
-    const handleManualApply = () => {
-        const enteredCode = couponCode.trim().toUpperCase();
-
-        const coupon = coupons.find(
-            (item) => item.code === enteredCode
+    const handleManualApply = (e) => {
+        e.preventDefault();
+        const { coupon, error: validationError } = validateManualCouponCode(
+            couponCode,
+            state.bag,
+            coupons,
+            state.coupon
         );
 
-        if (!coupon) {
-            setError("Invalid coupon code. Please try again.");
+        if (validationError) {
+            setError(validationError);
             setSuccess("");
             return;
         }
@@ -102,19 +117,39 @@ function Coupons() {
                     </span>
                 </div>
 
-                <div className="manual-coupon">
+                <form
+                    className={`manual-coupon ${error ? "has-error" : ""}`}
+                    onSubmit={handleManualApply}
+                    noValidate
+                >
                     <Tag size={20} />
                     <input
                         type="text"
                         placeholder="Enter coupon code (e.g. XMAS25, NEWDROP15)"
                         value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
+                        onChange={(e) => {
+                            setCouponCode(e.target.value.toUpperCase());
+                            if (error) setError("");
+                            if (success) setSuccess("");
+                        }}
+                        aria-label="Coupon code"
+                        aria-invalid={Boolean(error)}
                     />
-                    <button onClick={handleManualApply}>Apply</button>
-                </div>
+                    <button type="submit">Apply</button>
+                </form>
 
-                {error && <p className="coupon-error">{error}</p>}
-                {success && <p className="coupon-success">{success}</p>}
+                {error && (
+                    <p className="coupon-feedback coupon-error" role="alert">
+                        <AlertCircle size={15} />
+                        <span>{error}</span>
+                    </p>
+                )}
+                {success && (
+                    <p className="coupon-feedback coupon-success" role="status">
+                        <CheckCircle2 size={15} />
+                        <span>{success}</span>
+                    </p>
+                )}
 
                 <div className="coupon-heading-row">
                     <h2 className="available-heading">Available offers</h2>

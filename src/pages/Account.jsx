@@ -11,6 +11,7 @@ import {
     RotateCcw,
     ChevronDown,
     ChevronUp,
+    XCircle,
 } from "lucide-react";
 import { useShop } from "../context/ShopContext.jsx";
 import products from "../data/products.js";
@@ -18,12 +19,21 @@ import { formatPrice } from "../utils/calculations.js";
 import ProductCard from "../components/ProductCard.jsx";
 import OrderTimeline from "../components/OrderTimeline.jsx";
 
+const CANCEL_REASONS = [
+    "Changed my mind",
+    "Ordered wrong size",
+    "Found a better offer",
+    "Delivery taking too long",
+    "Other",
+];
+
 function Account() {
     const {
         state,
         bagCount,
         wishlistCount,
         addToBag,
+        cancelOrder,
         updateProfile,
         resetDemoData,
     } = useShop();
@@ -33,6 +43,8 @@ function Account() {
     const [expandedOrderId, setExpandedOrderId] = useState(
         state.orders[0]?.id || null
     );
+    const [cancellingOrderId, setCancellingOrderId] = useState(null);
+    const [cancelReason, setCancelReason] = useState(CANCEL_REASONS[0]);
     const [profileForm, setProfileForm] = useState(state.profile);
     const [savedMessage, setSavedMessage] = useState("");
     const [buyAgainMessage, setBuyAgainMessage] = useState("");
@@ -45,10 +57,9 @@ function Account() {
         state.wishlist.includes(product.id)
     );
 
-    const totalSpent = state.orders.reduce(
-        (sum, order) => sum + Number(order.amount || 0),
-        0
-    );
+    const totalSpent = state.orders
+        .filter((order) => order.status !== "cancelled")
+        .reduce((sum, order) => sum + Number(order.amount || 0), 0);
 
     const handleProfileChange = (e) => {
         setProfileForm((prev) => ({
@@ -73,6 +84,12 @@ function Account() {
             }
         });
         setBuyAgainMessage(`Added items from order ${order.id} to your bag.`);
+    };
+
+    const handleConfirmCancel = (orderId) => {
+        cancelOrder(orderId, cancelReason);
+        setCancellingOrderId(null);
+        setCancelReason(CANCEL_REASONS[0]);
     };
 
     const handleResetDemo = () => {
@@ -191,9 +208,15 @@ function Account() {
                             <div className="account-orders-list">
                                 {state.orders.map((order) => {
                                     const isExpanded = expandedOrderId === order.id;
+                                    const isCancelled = order.status === "cancelled";
+                                    const canCancel = !isCancelled && (order.currentStage ?? 0) < 2;
+                                    const isCancelling = cancellingOrderId === order.id;
 
                                     return (
-                                        <article className="account-order-card" key={order.id}>
+                                        <article
+                                            className={`account-order-card ${isCancelled ? "cancelled" : ""}`}
+                                            key={order.id}
+                                        >
                                             <div className="account-order-top">
                                                 <div>
                                                     <span className="account-order-label">ORDER ID</span>
@@ -204,7 +227,9 @@ function Account() {
                                                 </div>
 
                                                 <div className="account-order-right">
-                                                    <span className="confirmed-label">CONFIRMED</span>
+                                                    <span className={isCancelled ? "cancelled-label" : "confirmed-label"}>
+                                                        {isCancelled ? "CANCELLED" : "CONFIRMED"}
+                                                    </span>
                                                     <strong>{formatPrice(order.amount)}</strong>
                                                 </div>
                                             </div>
@@ -236,9 +261,25 @@ function Account() {
                                                     {isExpanded ? (
                                                         <>Hide details <ChevronUp size={15} /></>
                                                     ) : (
-                                                        <>Track & details <ChevronDown size={15} /></>
+                                                        <>
+                                                            {isCancelled ? "Order details" : "Track & details"}{" "}
+                                                            <ChevronDown size={15} />
+                                                        </>
                                                     )}
                                                 </button>
+
+                                                {canCancel && !isCancelling && (
+                                                    <button
+                                                        type="button"
+                                                        className="account-cancel-btn"
+                                                        onClick={() => {
+                                                            setCancellingOrderId(order.id);
+                                                            setCancelReason(CANCEL_REASONS[0]);
+                                                        }}
+                                                    >
+                                                        <XCircle size={14} /> Cancel order
+                                                    </button>
+                                                )}
 
                                                 <button
                                                     type="button"
@@ -248,6 +289,45 @@ function Account() {
                                                     <RotateCcw size={14} /> Buy again
                                                 </button>
                                             </div>
+
+                                            {isCancelling && (
+                                                <div className="cancel-confirm-box">
+                                                    <p className="cancel-confirm-title">
+                                                        Cancel order <strong>{order.id}</strong>?
+                                                    </p>
+                                                    <p className="cancel-confirm-subtitle">
+                                                        Select a reason (optional):
+                                                    </p>
+                                                    <div className="cancel-reasons">
+                                                        {CANCEL_REASONS.map((reason) => (
+                                                            <button
+                                                                type="button"
+                                                                key={reason}
+                                                                className={`filter-button ${cancelReason === reason ? "active" : ""}`}
+                                                                onClick={() => setCancelReason(reason)}
+                                                            >
+                                                                {reason}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                    <div className="cancel-confirm-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="account-secondary-btn"
+                                                            onClick={() => setCancellingOrderId(null)}
+                                                        >
+                                                            Keep order
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="account-confirm-cancel-btn"
+                                                            onClick={() => handleConfirmCancel(order.id)}
+                                                        >
+                                                            Confirm cancellation
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
 
                                             {isExpanded && (
                                                 <div className="account-order-details">
@@ -288,13 +368,26 @@ function Account() {
                                                             </div>
                                                             <div className="summary-divider" />
                                                             <div className="summary-total">
-                                                                <span>Total paid</span>
+                                                                <span>{isCancelled ? "Order total" : "Total paid"}</span>
                                                                 <strong>{formatPrice(order.amount)}</strong>
                                                             </div>
                                                         </div>
                                                     )}
 
-                                                    <OrderTimeline currentStage={order.currentStage ?? 0} />
+                                                    {isCancelled ? (
+                                                        <div className="order-cancelled-banner">
+                                                            <XCircle size={18} />
+                                                            <div>
+                                                                <strong>Order cancelled</strong>
+                                                                <p>
+                                                                    Cancelled on {order.cancelledAt || order.date}
+                                                                    {order.cancelReason ? ` · Reason: ${order.cancelReason}` : ""}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <OrderTimeline currentStage={order.currentStage ?? 0} />
+                                                    )}
                                                 </div>
                                             )}
                                         </article>

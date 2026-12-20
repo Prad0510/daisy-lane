@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     ShoppingBag,
@@ -19,6 +19,12 @@ function Products() {
 
     const [category, setCategory] = useState("All");
     const [sortBy, setSortBy] = useState("featured");
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setIsLoading(false), 450);
+        return () => clearTimeout(timer);
+    }, []);
     const superDeal = [...products].sort(
         (a, b) => b.discount - a.discount
     )[0];
@@ -483,7 +489,20 @@ function Products() {
                         </div>
                     </div>
 
-                    {filteredProducts.length > 0 ? (
+                    {isLoading ? (
+                        <div className="product-grid" aria-busy="true" aria-label="Loading products">
+                            {Array.from({ length: 8 }).map((_, idx) => (
+                                <div className="product-skeleton-card" key={idx}>
+                                    <div className="skeleton-image" />
+                                    <div className="skeleton-body">
+                                        <div className="skeleton-line short" />
+                                        <div className="skeleton-line" />
+                                        <div className="skeleton-line medium" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : filteredProducts.length > 0 ? (
                         <div className="product-grid">
                             {filteredProducts.map((product) => (
                                 <ProductCard

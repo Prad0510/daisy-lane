@@ -54,6 +54,50 @@ export function validateCoupon(coupon, bag) {
     return "";
 }
 
+export function validateManualCouponCode(rawCode, bag, couponsList, activeCoupon = null) {
+    const code = String(rawCode || "").trim().toUpperCase();
+
+    if (!code) {
+        return { coupon: null, error: "Please enter a coupon code." };
+    }
+
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) {
+        return {
+            coupon: null,
+            error: "Enter a valid code using only letters and numbers (e.g. XMAS25).",
+        };
+    }
+
+    if (!Array.isArray(bag) || bag.length === 0) {
+        return {
+            coupon: null,
+            error: "Your bag is empty. Add items to your bag before applying a coupon.",
+        };
+    }
+
+    const coupon = couponsList.find((item) => item.code === code);
+    if (!coupon) {
+        return {
+            coupon: null,
+            error: `Coupon "${code}" is invalid. Please check the code and try again.`,
+        };
+    }
+
+    if (activeCoupon?.code === coupon.code) {
+        return {
+            coupon: null,
+            error: `${coupon.code} is already applied to your bag.`,
+        };
+    }
+
+    const reason = validateCoupon(coupon, bag);
+    if (reason) {
+        return { coupon: null, error: reason };
+    }
+
+    return { coupon, error: "" };
+}
+
 export function calculateBagTotals(bag, coupon = null) {
     const totalMRP = bag.reduce(
         (total, item) => total + item.mrp * item.quantity,
